@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Balloon Pop Quiz</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Comic Sans MS', 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+    }
+
+    .game-header {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+      animation: slideDown 0.6s ease;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    h1 {
+      font-size: 48px;
+      margin: 0 0 10px 0;
+      text-shadow: 4px 4px 8px rgba(0,0,0,0.4);
+    }
+
+    .subtitle {
+      font-size: 20px;
+      opacity: 0.95;
+      margin: 0;
+    }
+
+    .teams-scoreboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .team-card {
+      background: white;
+      padding: 12px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      text-align: center;
+      transition: all 0.3s ease;
+      border: 3px solid transparent;
+    }
+
+    .team-card.active {
+      transform: scale(1.05);
+      border-color: #FFD700;
+      box-shadow: 0 6px 20px rgba(255,215,0,0.5);
+    }
+
+    .team-name {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .team-score {
+      font-size: 24px;
+      font-weight: bold;
+      color: #FFD700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .team-icon {
+      font-size: 32px;
+      margin-bottom: 5px;
+    }
+
+    .current-turn {
+      text-align: center;
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .current-turn-text {
+      font-size: 24px;
+      font-weight: bold;
+      color: #667eea;
+      margin: 0;
+    }
+
+    .game-area {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 25px;
+      padding: 40px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .setup-screen, .start-screen, .result-screen {
+      text-align: center;
+      padding: 40px;
+    }
+
+    .setup-screen h2, .start-screen h2, .result-screen h2 {
+      font-size: 36px;
+      color: #667eea;
+      margin-bottom: 20px;
+    }
+
+    .setup-screen p, .start-screen p {
+      font-size: 18px;
+      color: #666;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .team-setup {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .team-input-card {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 25px;
+      border-radius: 15px;
+      border: 3px solid #667eea;
+    }
+
+    .team-input-card label {
+      display: block;
+      font-size: 16px;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+
+    .team-input-card input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #667eea;
+      border-radius: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    .question-section {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .question-number {
+      font-size: 18px;
+      color: #667eea;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .question-text {
+      font-size: 26px;
+      color: #333;
+      font-weight: bold;
+      margin-bottom: 30px;
+      line-height: 1.4;
+    }
+
+    .illustration-box {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid #667eea;
+    }
+
+    .illustration {
+      font-size: 100px;
+    }
+
+    /* Balloon Pop Area */
+    .balloon-area {
+      width: 100%;
+      max-width: 900px;
+      height: 650px;
+      margin: 0 auto 30px;
+      background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+      border: 5px solid #4A90E2;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 50px rgba(255,255,255,0.3), 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .clouds {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cloud {
+      position: absolute;
+      color: white;
+      font-size: 60px;
+      opacity: 0.4;
+      animation: floatCloud 20s linear infinite;
+    }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(-100px); }
+      100% { transform: translateX(900px); }
+    }
+
+    .crosshair {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      pointer-events: none;
+      z-index: 100;
+      display: none;
+    }
+
+    .crosshair::before,
+    .crosshair::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 0, 0, 0.6);
+    }
+
+    .crosshair::before {
+      width: 2px;
+      height: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .crosshair::after {
+      height: 2px;
+      width: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .balloon {
+      position: absolute;
+      cursor: crosshair;
+      transition: transform 0.1s;
+      z-index: 10;
+      user-select: none;
+    }
+
+    .balloon:hover {
+      transform: scale(1.05);
+    }
+
+    .balloon-body {
+      width: 120px;
+      height: 150px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 12px;
+      box-sizing: border-box;
+      line-height: 1.2;
+      color: white;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+      box-shadow: inset -10px -10px 20px rgba(0,0,0,0.2),
+                  inset 10px 10px 20px rgba(255,255,255,0.3),
+                  0 8px 20px rgba(0,0,0,0.3);
+      animation: floatBalloon 3s ease-in-out infinite;
+    }
+
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .balloon-string {
+      position: absolute;
+      bottom: -40px;
+      left: 50%;
+      width: 2px;
+      height: 40px;
+      background: linear-gradient(to bottom, rgba(100,100,100,0.6), rgba(100,100,100,0.2));
+      transform: translateX(-50%);
+    }
+
+    .balloon.option-a .balloon-body {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+    }
+
+    .balloon.option-b .balloon-body {
+      background: linear-gradient(135deg, #4dabf7 0%, #339af0 100%);
+    }
+
+    .balloon.option-c .balloon-body {
+      background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+    }
+
+    .balloon.option-d .balloon-body {
+      background: linear-gradient(135deg, #ffd43b 0%, #fcc419 100%);
+    }
+
+    .balloon.popping {
+      animation: balloonPop 0.5s ease-out forwards;
+    }
+
+    @keyframes balloonPop {
+      0% { 
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% { 
+        transform: scale(1.3);
+        opacity: 0.8;
+      }
+      100% { 
+        transform: scale(0);
+        opacity: 0;
+      }
+    }
+
+    .pop-effect {
+      position: absolute;
+      font-size: 50px;
+      animation: popEffect 0.6s ease-out forwards;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    @keyframes popEffect {
+      0% {
+        transform: scale(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(2) rotate(180deg);
+        opacity: 0;
+      }
+    }
+
+    .dart {
+      position: absolute;
+      width: 3px;
+      height: 30px;
+      background: linear-gradient(to bottom, #8b4513, #d2691e);
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .dart::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 10px solid #c0c0c0;
+    }
+
+    .dart.shooting {
+      opacity: 1;
+      animation: shootDart 0.4s ease-out forwards;
+    }
+
+    @keyframes shootDart {
+      0% {
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        transform: translateY(-500px) scale(0.8);
+      }
+    }
+
+    .instruction-text {
+      text-align: center;
+      font-size: 18px;
+      color: #667eea;
+      font-weight: bold;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #f0f4ff;
+      border-radius: 10px;
+    }
+
+    .feedback-message {
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: none;
+      animation: slideIn 0.4s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .feedback-message.show {
+      display: block;
+    }
+
+    .feedback-message.correct {
+      background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
+      color: white;
+    }
+
+    .feedback-message.wrong {
+      background: linear-gradient(135deg, #ff6b6b 0%, #fa5252 100%);
+      color: white;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
+      color: white;
+    }
+
+    .winner-podium {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin: 30px 0;
+    }
+
+    .podium-place {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 30px 20px;
+      border-radius: 15px;
+      text-align: center;
+      border: 4px solid #ccc;
+    }
+
+    .podium-place.first {
+      border-color: #FFD700;
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+      color: white;
+    }
+
+    .podium-place.second {
+      border-color: #C0C0C0;
+    }
+
+    .podium-place.third {
+      border-color: #CD7F32;
+    }
+
+    .podium-rank {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    .podium-team {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .podium-score {
+      font-size: 32px;
+      font-weight: bold;
+      color: #FFD700;
+    }
+
+    .podium-place.first .podium-score {
+      color: white;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 32px;
+      }
+
+      .teams-scoreboard {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .game-area {
+        padding: 25px;
+      }
+
+      .balloon-area {
+        height: 400px;
+      }
+
+      .balloon-body {
+        width: 80px;
+        height: 110px;
+        font-size: 11px;
+      }
+
+      .question-text {
+        font-size: 20px;
+      }
+
+      .team-setup {
+        grid-template-columns: 1fr;
+      }
+
+      .winner-podium {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <header class="game-header">
+    <h1 id="gameTitle">🎈 Balloon Pop Quiz Pesawat Sederhana 🎈</h1>
+    <p class="subtitle" id="gameSubtitle">Pecahkan Balon Jawaban yang Benar!</p>
+   </header>
+   <main class="game-area"><!-- Setup Screen -->
+    <div id="setupScreen" class="setup-screen">
+     <h2>🎮 Setup Tim 🎮</h2>
+     <p id="welcomeText">Masukkan nama untuk 4 tim yang akan bermain balloon pop quiz!</p>
+     <div class="team-setup">
+      <div class="team-input-card"><label for="team1Name">🔴 Tim 1</label> <input type="text" id="team1Name" placeholder="Nama Tim 1" value="Tim Merah">
+      </div>
+      <div class="team-input-card"><label for="team2Name">🔵 Tim 2</label> <input type="text" id="team2Name" placeholder="Nama Tim 2" value="Tim Biru">
+      </div>
+      <div class="team-input-card"><label for="team3Name">🟢 Tim 3</label> <input type="text" id="team3Name" placeholder="Nama Tim 3" value="Tim Hijau">
+      </div>
+      <div class="team-input-card"><label for="team4Name">🟡 Tim 4</label> <input type="text" id="team4Name" placeholder="Nama Tim 4" value="Tim Kuning">
+      </div>
+     </div><button class="btn btn-primary" id="setupBtn">Lanjut ke Aturan</button>
+    </div><!-- Start Screen -->
+    <div id="startScreen" class="start-screen hidden">
+     <h2>📋 Cara Bermain 📋</h2>
+     <p>🎈 <strong>Klik balon</strong> dengan jawaban yang benar<br>
+       💥 <strong>Pecahkan balon</strong> untuk mendapat poin<br>
+       🎯 Balon akan melayang-layang di udara<br>
+       ✅ Jawaban benar: <strong>+100 poin</strong><br>
+       ❌ Jawaban salah: <strong>0 poin</strong><br>
+       🏆 Tim dengan skor tertinggi menang!<br><br><strong>25 soal untuk semua tim!</strong></p><button class="btn btn-primary" id="startBtn">Mulai Bermain!</button>
+    </div><!-- Game Screen -->
+    <div id="gameScreen" class="hidden">
+     <div class="teams-scoreboard" id="teamsScoreboard"></div>
+     <div class="current-turn" id="currentTurn">
+      <p class="current-turn-text">Giliran: <span id="currentTeamName">Tim 1</span></p>
+     </div>
+     <div class="question-section">
+      <div class="question-number" id="questionNumber">
+       Soal 1 dari 25
+      </div>
+      <div class="illustration-box">
+       <div class="illustration" id="illustration">
+        🔧
+       </div>
+      </div>
+      <div class="question-text" id="questionText"></div>
+     </div>
+     <div class="instruction-text" id="instructionText">
+      🎯 Klik balon dengan jawaban yang benar!
+     </div>
+     <div class="balloon-area" id="balloonArea">
+      <div class="clouds">
+       <div class="cloud" style="top: 10%; animation-delay: 0s;">
+        ☁️
+       </div>
+       <div class="cloud" style="top: 30%; animation-delay: -10s;">
+        ☁️
+       </div>
+       <div class="cloud" style="top: 50%; animation-delay: -5s;">
+        ☁️
+       </div>
+      </div>
+      <div class="crosshair" id="crosshair"></div>
+     </div>
+     <div class="feedback-message" id="feedbackMessage"></div><button class="btn btn-success hidden" id="nextBtn">Soal Berikutnya →</button>
+    </div><!-- Result Screen -->
+    <div id="resultScreen" class="result-screen hidden">
+     <h2>🎉 Permainan Selesai! 🎉</h2>
+     <div class="winner-podium" id="winnerPodium"></div><button class="btn btn-primary" id="playAgainBtn" style="margin-top: 30px;">Main Lagi</button>
+    </div>
+   </main>
+  </div>
+  <script>
+    const defaultConfig = {
+      game_title: "🎈 Balloon Pop Quiz Pesawat Sederhana 🎈",
+      game_subtitle: "Pecahkan Balon Jawaban yang Benar!",
+      welcome_text: "Masukkan nama untuk 4 tim yang akan bermain balloon pop quiz!",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#333333",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#51cf66",
+      font_family: "Comic Sans MS",
+      font_size: 16
+    };
+
+    let config = {};
+
+    const questions = [
+      {
+        question: "Apa fungsi utama dari TUAS (pengungkit)?",
+        options: ["Mengangkat beban berat dengan lebih mudah", "Memotong benda keras", "Mengukur panjang benda", "Menyimpan energi listrik"],
+        correct: 0,
+        illustration: "🪛"
+      },
+      {
+        question: "Manakah yang termasuk contoh BIDANG MIRING?",
+        options: ["Gunting", "Jalan menanjak", "Katrol", "Jungkat-jungkit"],
+        correct: 1,
+        illustration: "⛰️"
+      },
+      {
+        question: "KATROL membantu kita untuk...",
+        options: ["Memotong kayu", "Mengangkat beban ke tempat tinggi", "Mengukur berat benda", "Mempercepat kendaraan"],
+        correct: 1,
+        illustration: "🪝"
+      },
+      {
+        question: "RODA dan POROS memudahkan pekerjaan dengan cara...",
+        options: ["Mengurangi gaya gesek", "Menambah berat beban", "Memperlambat gerak", "Menghentikan energi"],
+        correct: 0,
+        illustration: "🎡"
+      },
+      {
+        question: "SEKRUP adalah jenis pesawat sederhana...",
+        options: ["Tuas biasa", "Bidang miring yang melilit pada batang", "Katrol ganda", "Roda bertingkat"],
+        correct: 1,
+        illustration: "🔩"
+      },
+      {
+        question: "Gunting adalah contoh alat yang menggunakan prinsip...",
+        options: ["Tuas dan baji", "Katrol majemuk", "Bidang datar", "Roda tunggal"],
+        correct: 0,
+        illustration: "✂️"
+      },
+      {
+        question: "Apa KEUNTUNGAN MEKANIK pesawat sederhana?",
+        options: ["Menambah jumlah gaya yang diperlukan", "Mengurangi gaya yang diperlukan untuk melakukan kerja", "Membuat benda lebih berat", "Mengurangi kecepatan"],
+        correct: 1,
+        illustration: "⚙️"
+      },
+      {
+        question: "BAJI (wedge) berfungsi untuk...",
+        options: ["Membelah atau memisahkan benda", "Mengukur suhu", "Menyambung logam", "Menghaluskan permukaan"],
+        correct: 0,
+        illustration: "🪓"
+      },
+      {
+        question: "Tangga adalah contoh dari pesawat sederhana jenis...",
+        options: ["Tuas", "Bidang miring", "Katrol", "Roda"],
+        correct: 1,
+        illustration: "🪜"
+      },
+      {
+        question: "Manakah yang BUKAN termasuk pesawat sederhana?",
+        options: ["Tuas", "Katrol", "Mesin uap", "Bidang miring"],
+        correct: 2,
+        illustration: "❓"
+      },
+      {
+        question: "Jungkat-jungkit di taman bermain adalah contoh dari...",
+        options: ["Bidang miring", "Tuas dengan titik tumpu di tengah", "Katrol tetap", "Roda dan poros"],
+        correct: 1,
+        illustration: "🎪"
+      },
+      {
+        question: "Pisau termasuk pesawat sederhana jenis...",
+        options: ["Baji", "Tuas", "Katrol", "Sekrup"],
+        correct: 0,
+        illustration: "🔪"
+      },
+      {
+        question: "Kunci inggris menggunakan prinsip pesawat sederhana...",
+        options: ["Bidang miring", "Tuas", "Katrol majemuk", "Baji"],
+        correct: 1,
+        illustration: "🔧"
+      },
+      {
+        question: "Gerobak dorong adalah kombinasi dari...",
+        options: ["Tuas dan roda", "Katrol dan bidang miring", "Baji dan sekrup", "Roda dan katrol"],
+        correct: 0,
+        illustration: "🛒"
+      },
+      {
+        question: "Pintu adalah contoh penggunaan prinsip...",
+        options: ["Katrol", "Tuas dengan engsel sebagai titik tumpu", "Bidang miring", "Sekrup"],
+        correct: 1,
+        illustration: "🚪"
+      },
+      {
+        question: "Obeng menggunakan prinsip pesawat sederhana...",
+        options: ["Bidang miring", "Katrol", "Roda dan poros", "Baji tunggal"],
+        correct: 2,
+        illustration: "🪛"
+      },
+      {
+        question: "Pada tuas, titik tumpu disebut juga...",
+        options: ["Fulcrum", "Pusat gravitasi", "Beban", "Kuasa"],
+        correct: 0,
+        illustration: "⚖️"
+      },
+      {
+        question: "Rampa untuk kursi roda adalah contoh dari...",
+        options: ["Tuas", "Bidang miring", "Katrol", "Roda"],
+        correct: 1,
+        illustration: "♿"
+      },
+      {
+        question: "Dongkrak mobil menggunakan prinsip...",
+        options: ["Katrol majemuk", "Tuas dan sekrup", "Bidang miring saja", "Baji ganda"],
+        correct: 1,
+        illustration: "🚗"
+      },
+      {
+        question: "Kapak adalah kombinasi dari pesawat sederhana...",
+        options: ["Tuas dan baji", "Katrol dan roda", "Bidang miring dan sekrup", "Roda dan poros"],
+        correct: 0,
+        illustration: "🪓"
+      },
+      {
+        question: "Paku adalah contoh dari pesawat sederhana...",
+        options: ["Tuas", "Baji", "Katrol", "Roda"],
+        correct: 1,
+        illustration: "📌"
+      },
+      {
+        question: "Timbangan pasar tradisional menggunakan prinsip...",
+        options: ["Tuas dengan lengan sama panjang", "Katrol tetap", "Bidang miring", "Sekrup"],
+        correct: 0,
+        illustration: "⚖️"
+      },
+      {
+        question: "Setir mobil menggunakan prinsip...",
+        options: ["Tuas", "Roda dan poros", "Katrol", "Bidang miring"],
+        correct: 1,
+        illustration: "🚙"
+      },
+      {
+        question: "Sekop adalah contoh dari...",
+        options: ["Tuas dengan beban di ujung", "Katrol bebas", "Bidang miring", "Roda tunggal"],
+        correct: 0,
+        illustration: "🏗️"
+      },
+      {
+        question: "Pada katrol tetap, keuntungan mekaniknya adalah...",
+        options: ["Lebih dari 2", "Sama dengan 1", "Kurang dari 1", "Tidak ada"],
+        correct: 1,
+        illustration: "🪝"
+      }
+    ];
+
+    const teams = [
+      { name: "Tim 1", icon: "🔴", score: 0, color: "#ff6b6b" },
+      { name: "Tim 2", icon: "🔵", score: 0, color: "#4dabf7" },
+      { name: "Tim 3", icon: "🟢", score: 0, color: "#51cf66" },
+      { name: "Tim 4", icon: "🟡", score: 0, color: "#ffd43b" }
+    ];
+
+    let currentQuestionIndex = 0;
+    let currentTeamIndex = 0;
+    let balloons = [];
+    let currentQuestion = null;
+    let hasAnswered = false;
+
+    function setupTeams() {
+      teams[0].name = document.getElementById('team1Name').value || "Tim Merah";
+      teams[1].name = document.getElementById('team2Name').value || "Tim Biru";
+      teams[2].name = document.getElementById('team3Name').value || "Tim Hijau";
+      teams[3].name = document.getElementById('team4Name').value || "Tim Kuning";
+
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+    }
+
+    function startGame() {
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      
+      currentQuestionIndex = 0;
+      currentTeamIndex = 0;
+      teams.forEach(team => team.score = 0);
+      
+      renderScoreboard();
+      showQuestion();
+    }
+
+    function renderScoreboard() {
+      const scoreboard = document.getElementById('teamsScoreboard');
+      scoreboard.innerHTML = '';
+      
+      teams.forEach((team, index) => {
+        const card = document.createElement('div');
+        card.className = 'team-card' + (index === currentTeamIndex ? ' active' : '');
+        card.innerHTML = `
+          <div class="team-icon">${team.icon}</div>
+          <div class="team-name" style="color: ${team.color}">${team.name}</div>
+          <div class="team-score">${team.score}</div>
+        `;
+        scoreboard.appendChild(card);
+      });
+    }
+
+    function showQuestion() {
+      if (currentQuestionIndex >= questions.length) {
+        showResults();
+        return;
+      }
+
+      hasAnswered = false;
+      currentQuestion = questions[currentQuestionIndex];
+      
+      document.getElementById('currentTeamName').textContent = teams[currentTeamIndex].name;
+      document.getElementById('currentTeamName').style.color = teams[currentTeamIndex].color;
+      
+      document.getElementById('questionNumber').textContent = `Soal ${currentQuestionIndex + 1} dari ${questions.length}`;
+      document.getElementById('questionText').textContent = currentQuestion.question;
+      document.getElementById('illustration').textContent = currentQuestion.illustration;
+      
+      document.getElementById('feedbackMessage').classList.remove('show');
+      document.getElementById('nextBtn').classList.add('hidden');
+      document.getElementById('instructionText').style.display = 'block';
+      
+      renderScoreboard();
+      setupBalloons();
+    }
+
+    function setupBalloons() {
+      const area = document.getElementById('balloonArea');
+      
+      // Clear previous balloons
+      balloons.forEach(balloon => balloon.element.remove());
+      balloons = [];
+      
+      // Create balloons
+      const positions = [
+        { left: '15%', top: '20%', class: 'option-a', delay: 0 },
+        { left: '40%', top: '35%', class: 'option-b', delay: 0.5 },
+        { left: '65%', top: '25%', class: 'option-c', delay: 1 },
+        { left: '85%', top: '40%', class: 'option-d', delay: 1.5 }
+      ];
+      
+      currentQuestion.options.forEach((option, index) => {
+        const balloon = document.createElement('div');
+        balloon.className = 'balloon ' + positions[index].class;
+        balloon.style.left = positions[index].left;
+        balloon.style.top = positions[index].top;
+        balloon.style.animationDelay = positions[index].delay + 's';
+        balloon.dataset.index = index;
+        
+        const balloonBody = document.createElement('div');
+        balloonBody.className = 'balloon-body';
+        balloonBody.textContent = option.substring(0, 40) + (option.length > 40 ? '...' : '');
+        
+        const balloonString = document.createElement('div');
+        balloonString.className = 'balloon-string';
+        
+        balloon.appendChild(balloonBody);
+        balloon.appendChild(balloonString);
+        
+        balloon.addEventListener('click', (e) => {
+          if (!hasAnswered) {
+            popBalloon(balloon, index, e);
+          }
+        });
+        
+        area.appendChild(balloon);
+        balloons.push({ element: balloon, index: index });
+      });
+    }
+
+    function popBalloon(balloon, index, event) {
+      if (hasAnswered) return;
+      hasAnswered = true;
+      
+      // Create dart effect
+      const dart = document.createElement('div');
+      dart.className = 'dart shooting';
+      dart.style.left = event.clientX - event.target.getBoundingClientRect().left + 'px';
+      dart.style.bottom = '0px';
+      document.getElementById('balloonArea').appendChild(dart);
+      
+      setTimeout(() => dart.remove(), 400);
+      
+      // Pop animation
+      balloon.classList.add('popping');
+      
+      // Create pop effect
+      const popEffect = document.createElement('div');
+      popEffect.className = 'pop-effect';
+      popEffect.textContent = '💥';
+      popEffect.style.left = balloon.style.left;
+      popEffect.style.top = balloon.style.top;
+      document.getElementById('balloonArea').appendChild(popEffect);
+      
+      setTimeout(() => popEffect.remove(), 600);
+      
+      setTimeout(() => {
+        checkAnswer(index);
+      }, 500);
+    }
+
+    function checkAnswer(selectedIndex) {
+      const isCorrect = selectedIndex === currentQuestion.correct;
+      
+      if (isCorrect) {
+        const points = 100;
+        teams[currentTeamIndex].score += points;
+        
+        showFeedback(true, `🎉 POP! Benar! ${teams[currentTeamIndex].name} +${points} poin!`);
+        renderScoreboard();
+      } else {
+        showFeedback(false, `❌ Balon salah! Jawaban benar: ${currentQuestion.options[currentQuestion.correct]}`);
+        
+        // Highlight correct balloon
+        balloons.forEach(b => {
+          if (b.index === currentQuestion.correct) {
+            b.element.style.transform = 'scale(1.2)';
+            b.element.style.boxShadow = '0 0 30px rgba(255, 215, 0, 0.8)';
+          }
+        });
+      }
+      
+      document.getElementById('nextBtn').classList.remove('hidden');
+      document.getElementById('instructionText').style.display = 'none';
+    }
+
+    function showFeedback(isCorrect, message) {
+      const feedback = document.getElementById('feedbackMessage');
+      feedback.textContent = message;
+      feedback.className = 'feedback-message show ' + (isCorrect ? 'correct' : 'wrong');
+    }
+
+    function nextQuestion() {
+      currentTeamIndex = (currentTeamIndex + 1) % 4;
+      currentQuestionIndex++;
+      showQuestion();
+    }
+
+    function showResults() {
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+      
+      const sortedTeams = [...teams].sort((a, b) => b.score - a.score);
+      
+      const podium = document.getElementById('winnerPodium');
+      podium.innerHTML = '';
+      
+      const ranks = ['🥇', '🥈', '🥉', '4️⃣'];
+      const classes = ['first', 'second', 'third', ''];
+      
+      sortedTeams.forEach((team, index) => {
+        const place = document.createElement('div');
+        place.className = 'podium-place ' + classes[index];
+        place.innerHTML = `
+          <div class="podium-rank">${ranks[index]}</div>
+          <div class="podium-team">${team.icon} ${team.name}</div>
+          <div class="podium-score">${team.score} poin</div>
+        `;
+        podium.appendChild(place);
+      });
+    }
+
+    function resetGame() {
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('setupScreen').classList.remove('hidden');
+      
+      teams.forEach(team => team.score = 0);
+    }
+
+    document.getElementById('setupBtn').addEventListener('click', setupTeams);
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+    document.getElementById('playAgainBtn').addEventListener('click', resetGame);
+
+    async function onConfigChange(config) {
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const baseFontStack = 'Arial, sans-serif';
+      
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      
+      document.getElementById('gameTitle').textContent = config.game_title || defaultConfig.game_title;
+      document.getElementById('gameTitle').style.fontSize = `${baseSize * 3}px`;
+      
+      document.getElementById('gameSubtitle').textContent = config.game_subtitle || defaultConfig.game_subtitle;
+      document.getElementById('gameSubtitle').style.fontSize = `${baseSize * 1.25}px`;
+      
+      const welcomeP = document.getElementById('welcomeText');
+      welcomeP.textContent = config.welcome_text || defaultConfig.welcome_text;
+      welcomeP.style.fontSize = `${baseSize * 1.125}px`;
+      welcomeP.style.color = config.text_color || defaultConfig.text_color;
+      
+      document.querySelector('.container').style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, #764ba2 100%)`;
+      
+      document.querySelectorAll('.game-area').forEach(el => {
+        el.style.background = config.surface_color || defaultConfig.surface_color;
+      });
+      
+      document.querySelectorAll('.question-text').forEach(el => {
+        el.style.fontSize = `${baseSize * 1.625}px`;
+        el.style.color = config.text_color || defaultConfig.text_color;
+      });
+      
+      document.querySelectorAll('.btn-primary').forEach(btn => {
+        btn.style.background = `linear-gradient(135deg, ${config.primary_action_color || defaultConfig.primary_action_color} 0%, #764ba2 100%)`;
+        btn.style.fontSize = `${baseSize * 1.25}px`;
+      });
+      
+      document.querySelectorAll('.btn-success').forEach(btn => {
+        btn.style.background = `linear-gradient(135deg, ${config.secondary_action_color || defaultConfig.secondary_action_color} 0%, #37b24d 100%)`;
+        btn.style.fontSize = `${baseSize * 1.25}px`;
+      });
+      
+      document.querySelectorAll('.setup-screen h2, .start-screen h2, .result-screen h2').forEach(el => {
+        el.style.fontSize = `${baseSize * 2.25}px`;
+        el.style.color = config.primary_action_color || defaultConfig.primary_action_color;
+      });
+
+      document.querySelectorAll('.setup-screen p, .start-screen p').forEach(el => {
+        el.style.fontSize = `${baseSize * 1.125}px`;
+        el.style.color = config.text_color || defaultConfig.text_color;
+      });
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["game_title", config.game_title || defaultConfig.game_title],
+          ["game_subtitle", config.game_subtitle || defaultConfig.game_subtitle],
+          ["welcome_text", config.welcome_text || defaultConfig.welcome_text]
+        ])
+      });
+
+      config = window.elementSdk.config;
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a362be0a4f9a28e',t:'MTc2Mzk1ODYzMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
